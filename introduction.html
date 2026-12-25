@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meet YouTube Share</title>
+<meta name="description" content="YouTube Share is a browser extension for Firefox and Chrome that sends the video you're watching to your friends, without leaving YouTube.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='2' y='18' width='124' height='92' rx='26' fill='red'/%3E%3Cpath d='M50 40v48l38-24z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#141414);--ink:light-dark(#0f0f0f,#f4f4f4);--soft:light-dark(#565656,#b4b4b4);
+  --line:light-dark(#dedede,#383838);--card:light-dark(#fff,#212121);--chip:light-dark(#f1f1f1,#333);
+  --red:#cc0000;--redfield:light-dark(#cc0000,#a30000);--redtext:light-dark(#c00000,#ff8a80);
+  --new:light-dark(#fff0f0,#3a1c1c);--blue:#1a73e8;--bluefield:light-dark(#e8f1fe,#14263f)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Roboto,Inter,"Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+h3{font-size:19px;line-height:1.3;margin:0 0 4px}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+svg{display:block}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.stack>*+*{margin-top:18px}
+.soft{color:var(--soft)}
+
+/* first screen */
+.hero{background:var(--redfield);color:#fff;padding-top:22px;padding-bottom:clamp(40px,5vw,72px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:clamp(28px,4vw,52px)}
+.brand svg{width:40px}
+.brand rect{fill:#fff}.brand g{fill:var(--red);stroke:#fff}.brand .play{fill:var(--red);stroke:var(--red)}
+.hero .split{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,60px)}
+.hero p{font-size:19px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:24px;background:#fff;color:#a30000;font-weight:700;text-decoration:none}
+.watch{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;box-shadow:0 18px 0 -6px #0003}
+.film{width:100%;border-radius:10px}
+.vt{font-weight:700;font-size:19px;margin:12px 4px 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 4px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--chip);font-size:15px;font-weight:500}
+button.pill{cursor:pointer}
+.pill svg{width:22px;fill:currentColor}
+.fake{color:var(--soft)}
+#panel{margin:10px 4px 4px;padding:14px;border-radius:12px;border:1px solid var(--line);font-size:15px;line-height:1.4}
+#panel[hidden]{display:none}
+#panel label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:8px;cursor:pointer}
+#panel label:has(:checked){background:var(--chip)}
+#panel input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+.av{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;font-size:14px}
+.av.s{width:20px;height:20px;font-size:11px}
+#note{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:none;font-size:16px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+#send{min-height:44px;border:0;border-radius:22px;padding:0 20px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+#send:disabled{opacity:.4;cursor:default}
+.hint{font-size:14px;margin-top:14px!important;color:#fff}
+
+/* inbox */
+.pop{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px;line-height:1.35;box-shadow:0 14px 40px #0002}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1px solid var(--line);color:var(--soft);font-weight:500}
+.tabs span{padding:12px 4px}.tabs .on{color:var(--ink);box-shadow:inset 0 -3px var(--red)}
+.n{display:inline-block;margin-left:4px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;font-style:normal}
+.n.b{background:var(--blue)}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;padding:12px 14px;align-items:center}
+.row.new{background:var(--new)}
+.row+.row{border-top:1px solid var(--line)}
+.row b{display:block}
+.row small,.talk small{font-size:13px;color:var(--soft)}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px}
+.th{width:104px;border-radius:7px}
+#like{display:grid;place-items:center;width:44px;min-height:48px;border:0;background:none;cursor:pointer;font-size:13px;padding:0}
+#like svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#like[aria-pressed=true] svg{fill:#e00000;stroke:#e00000}
+.talk{padding:12px 14px 14px;background:var(--chip);display:grid;gap:10px}
+.talk div{display:flex;gap:8px}
+.talk p{line-height:1.35}
+
+/* icon states */
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.states>div{padding:clamp(32px,5vw,64px) max(3vw,16px);color:#fff}
+.states svg{width:min(150px,60%);margin-bottom:22px}
+.states h3{font-size:24px}
+.s0{background:#5c6067}.s1{background:var(--redfield)}.s2{background:#1558b8}
+.states rect{fill:#fff}
+.s0 g,.s0 .play{fill:#5c6067}.s1 g,.s1 .play{fill:var(--red)}.s2 g,.s2 .play{fill:#1558b8}
+.states g{stroke:#fff}
+
+/* steps, groups, privacy */
+.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:16px}
+.steps li::before{content:counter(s);display:block;font-weight:800;font-size:44px;line-height:1;margin-bottom:14px;color:var(--redtext)}
+.tint{background:var(--bluefield)}
+.facts{margin:0;display:grid;gap:22px}
+.facts dt{font-weight:700;font-size:19px}.facts dd{margin:2px 0 0;color:var(--soft)}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;padding:16px 0;font-size:18px}
+details p{padding-bottom:18px;color:var(--soft)}
+.end{background:var(--redfield);color:#fff}
+.end p{font-size:19px}
+.end small{display:block;margin-top:40px;font-size:14px}
+
+@media(max-width:860px){.split,.hero .split{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.states{grid-template-columns:minmax(0,1fr)}.states>div{display:grid;grid-template-columns:76px 1fr;column-gap:18px;align-items:center;padding-block:26px}.states svg{width:76px;margin:0;grid-row:span 2}
+.row{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.th{width:76px}.who{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="people" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h8.5v-2.5c0-.85.33-2.34 2.37-3.47A12.6 12.6 0 0 0 8 13Zm8 0c-.29 0-.62.02-.97.05A4.22 4.22 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></symbol>
+  <symbol id="cat" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+    <rect width="640" height="360" fill="#23395b"/>
+    <rect x="70" y="30" width="250" height="210" rx="6" fill="#f3b562"/>
+    <circle cx="225" cy="120" r="44" fill="#ffe3a3"/>
+    <path d="M70 190q60-46 125-14t125-20v84H70z" fill="#c46a4a"/>
+    <path d="M190 30h10v210h-10zM70 130h250v10H70z" fill="#182a45"/>
+    <rect y="270" width="640" height="90" fill="#8a4b32"/><rect y="270" width="640" height="12" fill="#b96a48"/>
+    <path d="M300 272c-70 6-118-4-112-40 3-18 24-16 22 0-1 14 30 16 60 10z" fill="#161616"/>
+    <path d="M262 272c-8-70 18-118 60-128l70 8c22 40 24 84 18 120z" fill="#1f1f1f"/>
+    <path d="M388 196c36 0 60 6 84 16 14 6 8 24-8 20-26-6-50-6-78-4z" fill="#1f1f1f"/>
+    <path d="M318 74l6-42 34 24h34l34-24 4 46c4 54-24 82-56 82s-60-30-56-86z" fill="#1f1f1f"/>
+    <path d="M426 32l4 46c4 54-24 82-56 82 34-20 40-60 34-106z" fill="#343434"/>
+    <ellipse cx="352" cy="98" rx="11" ry="13" fill="#ffd84d"/><ellipse cx="400" cy="98" rx="11" ry="13" fill="#ffd84d"/>
+    <ellipse cx="355" cy="98" rx="4" ry="11"/><ellipse cx="403" cy="98" rx="4" ry="11"/>
+    <path d="M371 118h12l-6 7z" fill="#e88"/>
+    <g transform="rotate(24 530 230)"><path d="M494 178h64l-8 92h-48z" fill="#bfe6f5"/><path d="M536 178h22l-8 92h-16z" fill="#8fc7dd"/><path d="M497 212h58l-5 58h-48z" fill="#4aa3c9"/></g>
+    <path d="M584 160c10 10 14 18 8 26s-18 0-16-10zM612 196c8 8 10 14 5 20s-14 0-12-8z" fill="#8fd0ea"/>
+  </symbol>
+</svg>
+
+<header class="band hero"><div class="in">
+  <div class="brand">
+    <svg viewBox="0 0 128 128" aria-hidden="true"><rect x="2" y="18" width="124" height="92" rx="26"/><path class="play" d="M78 40V88L112 64Z" stroke-width="5" stroke-linejoin="round" opacity=".45"/><g transform="translate(8 22) scale(3.6)" stroke-width="1" paint-order="stroke"><use href="#people" width="24" height="24"/></g></svg>
+    YouTube Share
+  </div>
+  <div class="split">
+    <div class="stack">
+      <h1>Send a friend the video you’re watching, without leaving YouTube</h1>
+      <p>YouTube Share is a browser extension for Firefox and Chrome. It puts a “Share to friends” button under every video, and keeps the videos friends send you in one inbox.</p>
+      <p><a class="cta" href="#start">See how to start</a></p>
+    </div>
+    <div>
+      <div class="watch">
+        <svg class="film" viewBox="0 0 640 300" role="img" aria-label="A video of a black cat pushing a glass of water off a table"><use href="#cat" y="-30" width="640" height="360"/><path d="M0 294h640v6H0z" fill="#fff5"/><path d="M0 294h230v6H0z" fill="#f00"/></svg>
+        <p class="vt">Why cats knock things off tables</p>
+        <div class="acts">
+          <button class="pill" id="open" type="button" aria-expanded="true" aria-controls="panel"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#people"/></svg>Share to friends</button>
+        </div>
+        <form id="panel" aria-label="Share to friends">
+          <div id="form">
+            <strong>Share to friends</strong>
+            <div class="who">
+              <label><input type="checkbox" id="f1" data-p="bob" checked><span class="av">B</span>Bob</label>
+              <label><input type="checkbox" id="f2" data-p="carol"><span class="av">C</span>Carol</label>
+              <label><input type="checkbox" id="f3" data-p="dave"><span class="av">D</span>Dave</label>
+              <label><input type="checkbox" id="g1" data-p="carol dave erin"><span class="av">F</span><span>Film club<br><small class="soft">Group</small></span></label>
+            </div>
+            <input id="note" maxlength="280" placeholder="Add a note (optional)" aria-label="Add a note (optional)" autocomplete="off">
+            <div class="foot"><label><input type="checkbox" id="at">Start at 1:35</label><button id="send">Send</button></div>
+          </div>
+          <strong id="done" role="status"></strong>
+        </form>
+      </div>
+      <p class="hint">Try it. This is a demo with made-up friends, so nothing is really sent.</p>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section class="band"><div class="in split">
+  <div class="pop">
+    <div class="tabs"><span class="on">Inbox<i class="n">1</i></span><span>Sent<i class="n b">2</i></span><span>Friends</span></div>
+    <div class="row new">
+      <svg class="th" viewBox="0 0 640 360" aria-hidden="true"><use href="#cat" width="640" height="360"/></svg>
+      <div><b>Why cats knock things off tables</b><small class="by"><span class="av s">A</span>Alice · 4 min ago</small><small>“This is your cat”</small></div>
+      <button id="like" type="button" aria-pressed="false" aria-label="Like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4Z"/></svg></button>
+    </div>
+    <div class="talk">
+      <small>Only you and Alice see these comments.</small>
+      <div><span class="av s">A</span><p><small>Alice</small><br>Watch the third glass.</p></div>
+      <div><span class="av s">B</span><p><small>You</small><br>He planned that. You can see it in his eyes.</p></div>
+    </div>
+    <div class="row">
+      <svg class="th" viewBox="0 0 640 360" aria-hidden="true"><rect width="640" height="360" fill="#f2c14e"/><circle cx="250" cy="180" r="130" fill="#1c1c1c"/><circle cx="250" cy="180" r="92" fill="none" stroke="#444" stroke-width="5"/><circle cx="250" cy="180" r="46" fill="#d1495b"/><circle cx="250" cy="180" r="8" fill="#f2c14e"/><path d="M500 60v150l-120 60" fill="none" stroke="#30638e" stroke-width="20" stroke-linejoin="round"/><circle cx="500" cy="60" r="30" fill="#30638e"/></svg>
+      <div><b>The best 10 minutes of jazz you will hear today</b><small class="by"><span class="av s">C</span>Carol in Film club · 2 h ago</small></div>
+    </div>
+  </div>
+  <div class="stack">
+    <h2>Videos from friends wait in your inbox</h2>
+    <p>Click the YouTube Share icon in your browser toolbar to see who sent what, with their note. Click a video to open it on YouTube, at the moment your friend picked if they chose one.</p>
+    <p>Tap the heart to say you liked it, or open the comments and talk about it. The person who sent it sees both.</p>
+    <p>Your own shares are in the Sent tab, along with who liked them.</p>
+  </div>
+</div></section>
+
+<section aria-label="What the toolbar icon colours mean" class="states" id="states"></section>
+
+<section class="band" id="start"><div class="in">
+  <h2>Three steps to your first share</h2>
+  <ol class="steps">
+    <li><h3>Sign in with Google</h3><p class="soft">Click the YouTube Share icon in the toolbar. There is no new password or username: friends see your Google name, email and picture.</p></li>
+    <li><h3>Add your friends</h3><p class="soft">In the Friends tab, find someone by their email address and send a request. If they aren't on YouTube Share yet, copy an invite link and send it to them. It works for 7 days.</p></li>
+    <li><h3>Share a video</h3><p class="soft">Open any YouTube video, press Share to friends, pick who gets it and press Send. The video stays on screen the whole time.</p></li>
+  </ol>
+</div></section>
+
+<section class="band tint"><div class="in split">
+  <div class="stack">
+    <h2>Make a group for the people you always share with</h2>
+    <p>Film club, family, the band. Create a group in the Friends tab, then send a video to everyone in it with one click. Comments on a group share are one conversation that the whole group can read.</p>
+  </div>
+  <svg viewBox="0 0 520 280" role="img" aria-label="One video going from you to three friends in a group">
+    <g fill="none" stroke="#1a73e8" stroke-width="5" stroke-linecap="round"><path d="M170 140C250 140 260 50 350 50M170 140h180M170 140c80 0 90 90 180 90"/></g>
+    <rect x="20" y="82" width="180" height="116" rx="16" fill="#cc0000"/><path d="M92 112v56l48-28z" fill="#fff"/>
+    <g fill="#1558b8"><circle cx="386" cy="50" r="38"/><circle cx="386" cy="140" r="38"/><circle cx="386" cy="230" r="38"/></g>
+    <g fill="#fff" font-size="30" font-weight="700" text-anchor="middle"><text x="386" y="61">C</text><text x="386" y="151">D</text><text x="386" y="241">E</text></g>
+    <g fill="currentColor" font-size="20"><text x="436" y="57">Carol</text><text x="436" y="147">Dave</text><text x="436" y="237">Erin</text></g>
+  </svg>
+</div></section>
+
+<section class="band"><div class="in split" style="align-items:start">
+  <div class="stack">
+    <h2>It only knows about the videos you choose to share</h2>
+    <p class="soft">YouTube Share does not collect your watch history or the pages you visit.</p>
+    <dl class="facts" style="margin-top:28px">
+      <div><dt>What is stored</dt><dd>Your Google name, email and picture, your friends and groups, and the videos, notes, likes and comments you share.</dd></div>
+      <div><dt>Who can see it</dt><dd>You and the people you share with. Comments on a video sent to one friend stay between the two of you.</dd></div>
+      <div><dt>How to remove it</dt><dd>Signing out clears the copies kept in your browser. To delete your account and data, contact the maintainer.</dd></div>
+    </dl>
+  </div>
+  <div>
+    <details open><summary>Do my friends need it too?</summary><p>Yes. They need YouTube Share installed and have to sign in once before they can get videos from you.</p></details>
+    <details><summary>Can anyone send me videos?</summary><p>Not strangers. Videos come from friends you have accepted and from groups you are in. You can remove a friend at any time.</p></details>
+    <details><summary>Will it interrupt me?</summary><p>By default you only see the icon change. If you want a desktop notification when a friend shares a video, turn it on in the settings.</p></details>
+    <details><summary>Which browsers does it work in?</summary><p>Chrome, and Firefox 142 or later, on a computer.</p></details>
+    <details><summary>What about my phone?</summary><p>An Android app is being built. It will let you share straight from the YouTube app, using the same friends and inbox.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer class="band end"><div class="in stack">
+  <h2>Want to try it?</h2>
+  <p><!-- INSTALL: when the store listings are live, replace this text with links to them. -->YouTube Share is new and isn't in the Firefox or Chrome stores yet. Ask the person who sent you this page for a copy.</p>
+  <small>YouTube Share is an independent project. It is not made or endorsed by YouTube or Google.</small>
+</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const logo = '<svg viewBox="0 12 128 104" aria-hidden="true"><rect x="2" y="18" width="124" height="92" rx="26"/><path class="play" d="M78 40V88L112 64Z" opacity=".45"/><g transform="translate(8 22) scale(3.6)" stroke-width="1" paint-order="stroke"><use href="#people" width="24" height="24"/></g></svg>';
+  $('states').innerHTML = [
+    ['Gray icon', 'Nothing new. Carry on.'],
+    ['Red icon', 'A friend sent you a video. The number is how many you haven\'t opened.'],
+    ['Blue icon', 'Someone liked a video you shared, or wrote a comment.'],
+  ].map(([t, d], i) => `<div class="s${i}">${logo}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const people = () => new Set([...document.querySelectorAll('[data-p]:checked')].flatMap(e => e.dataset.p.split(' '))).size;
+  const label = () => { const n = people(); $('send').disabled = !n; $('send').textContent = n > 1 ? `Send to ${n}` : 'Send'; };
+  const reset = open => { $('panel').hidden = !open; $('open').setAttribute('aria-expanded', open); $('form').hidden = false; $('done').textContent = ''; };
+  $('panel').addEventListener('change', label);
+  $('panel').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = people();
+    if (!n) return;
+    $('form').hidden = true;
+    $('done').textContent = `Sent to ${n} ${n === 1 ? 'person' : 'people'}`;
+  });
+  $('open').addEventListener('click', () => reset($('panel').hidden || $('form').hidden));
+  $('like').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+  label();
+}
+</script>
+</body>
+</html>
